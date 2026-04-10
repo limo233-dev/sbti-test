@@ -1,0 +1,289 @@
+/* =============================================
+   SBTI 人格测试  |  style.css
+   ============================================= */
+
+/* ──────────────────────────────
+   主题变量
+────────────────────────────── */
+:root {
+  --bg-start: #f8fff8;
+  --bg-mid: #f6faf6;
+  --bg-end: #f2f7f3;
+  --accent: #6c8d71;
+  --accent-strong: #4d6a53;
+  --accent-light: #e8f5e9;
+  --card-bg: #ffffff;
+  --card-shadow: rgba(108, 141, 113, 0.1);
+  --card-border: rgba(108, 141, 113, 0.15);
+  --text-primary: #2d3a2e;
+  --text-secondary: #5a6b5c;
+  --text-light: #8a9b8c;
+  --progress-start: #97b59c;
+  --progress-end: #5b7a62;
+  --bar-positive: #6c8d71;
+  --bar-negative: #b0b8b1;
+  --danger: #e57373;
+}
+
+/* ──────────────────────────────
+   基础布局
+────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--text-primary);
+  background: radial-gradient(ellipse at 50% 0%, var(--bg-start), var(--bg-mid) 50%, var(--bg-end));
+}
+#app { width: 100vw; height: 100dvh; position: relative; overflow-y: auto; }
+.screen {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* ──────────────────────────────
+   首页
+────────────────────────────── */
+.home-content {
+  display: flex; flex-direction: column; align-items: center;
+  max-width: 480px; text-align: center;
+}
+.home-badge { font-size: 4rem; }
+.home-title {
+  font-size: 3.5rem; font-weight: 900; color: var(--accent-strong);
+}
+.home-subtitle {
+  font-size: 1.3rem; color: var(--text-secondary); letter-spacing: 4px;
+}
+.home-divider {
+  width: 60px; height: 3px; background: var(--accent); margin: 16px auto;
+}
+.home-tagline {
+  font-size: 1.1rem; color: var(--text-secondary); margin-top: 16px;
+}
+.home-desc {
+  color: var(--text-light); margin-top: 8px; line-height: 1.6;
+}
+.btn-primary {
+  background: var(--accent); color: #fff;
+  padding: 16px 48px; border-radius: 50px; border: none;
+  font-size: 1.1rem; cursor: pointer; transition: all 0.2s;
+  margin-top: 24px;
+}
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-primary:active { transform: scale(0.97); }
+.home-disclaimer {
+  font-size: 0.75rem; color: var(--text-light); margin-top: 24px;
+}
+
+/* ──────────────────────────────
+   答题页
+────────────────────────────── */
+.quiz-container { max-width: 640px; width: 100%; }
+.quiz-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+}
+.btn-back {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--card-border); background: var(--card-bg);
+  font-size: 1.2rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.progress-wrap {
+  flex: 1; display: flex; align-items: center; gap: 12px;
+}
+.progress-bar {
+  flex: 1; height: 6px; background: var(--accent-light);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--progress-start), var(--progress-end));
+  border-radius: 3px; transition: width 0.3s;
+}
+.progress-text {
+  font-size: 0.85rem; color: var(--text-secondary); white-space: nowrap;
+}
+.quiz-label {
+  font-size: 1rem; color: var(--text-secondary);
+}
+
+/* ──────────────────────────────
+   题目卡片
+────────────────────────────── */
+.quiz-card {
+  background: var(--card-bg); border-radius: 22px;
+  padding: 32px 24px; box-shadow: 0 2px 20px var(--card-shadow);
+}
+.quiz-card.fade-in { animation: fadeIn 0.3s ease; }
+.question-num {
+  font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;
+}
+.question-text {
+  font-size: 1.1rem; line-height: 1.7; color: var(--text-primary);
+  margin-bottom: 24px;
+}
+.options { display: flex; flex-direction: column; gap: 12px; }
+
+/* ──────────────────────────────
+   选项卡片
+────────────────────────────── */
+.option-card {
+  background: var(--card-bg);
+  border: 2px solid var(--card-border); border-radius: 16px;
+  padding: 16px 20px; cursor: pointer; transition: all 0.2s;
+  min-height: 48px; display: flex; align-items: center; font-size: 1rem;
+}
+.option-card:hover { border-color: var(--accent); transform: scale(1.02); }
+.option-card.selected {
+  background: var(--accent); color: #fff; border-color: var(--accent-strong);
+}
+
+/* ──────────────────────────────
+   动画
+────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ──────────────────────────────
+   加载页
+────────────────────────────── */
+.loading-content { text-align: center; }
+.loading-spinner {
+  width: 48px; height: 48px;
+  border: 4px solid var(--accent-light); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+.loading-text {
+  margin-top: 24px; font-size: 1.2rem; color: var(--text-primary);
+}
+.loading-sub {
+  margin-top: 8px; color: var(--text-light);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.5; }
+}
+
+/* ──────────────────────────────
+   结果页
+────────────────────────────── */
+.result-container {
+  max-width: 640px; width: 100%;
+  max-height: 100dvh; overflow-y: auto; padding: 20px 0;
+}
+.result-card {
+  background: var(--card-bg); border-radius: 22px;
+  padding: 32px; box-shadow: 0 2px 20px var(--card-shadow);
+}
+.result-code {
+  font-size: 3rem; font-weight: 900; color: var(--accent-strong);
+  text-align: center; letter-spacing: 2px;
+}
+.result-name {
+  font-size: 1.5rem; text-align: center; margin-top: 8px;
+  color: var(--text-primary);
+}
+.result-tagline {
+  font-style: italic; color: var(--text-secondary);
+  text-align: center; margin-top: 12px; font-size: 1.05rem;
+}
+.result-desc {
+  line-height: 1.8; margin-top: 24px; color: var(--text-primary);
+  padding: 0 4px;
+}
+
+/* ──────────────────────────────
+   条形图
+────────────────────────────── */
+.chart {
+  margin-top: 28px; padding-top: 20px;
+  border-top: 1px solid var(--card-border);
+}
+.chart-title {
+  font-size: 0.95rem; color: var(--text-secondary);
+  margin-bottom: 16px; text-align: center;
+}
+.chart-row {
+  display: flex; align-items: center; margin-top: 12px; height: 28px;
+}
+.chart-label {
+  width: 80px; font-size: 0.85rem; text-align: right;
+  padding-right: 12px; color: var(--text-secondary);
+}
+.chart-track {
+  flex: 1; height: 16px; position: relative;
+  background: #f0f4f0; border-radius: 8px; overflow: hidden;
+}
+.chart-bar {
+  position: absolute; top: 0; height: 100%;
+  border-radius: 8px; transition: width 0.5s;
+}
+.chart-bar.positive { left: 50%; background: var(--bar-positive); }
+.chart-bar.negative { right: 50%; background: var(--bar-negative); }
+.chart-center-line {
+  position: absolute; left: 50%; top: 0;
+  width: 1px; height: 100%; background: var(--card-border); z-index: 1;
+}
+.chart-value {
+  width: 40px; font-size: 0.8rem; text-align: left;
+  padding-left: 8px; color: var(--text-secondary);
+}
+.chart-special {
+  text-align: center; font-size: 1rem; color: var(--text-secondary);
+  padding: 20px 0;
+}
+.chart-note {
+  text-align: center; font-size: 0.85rem; color: var(--text-light);
+  margin-top: 8px; font-style: italic;
+}
+
+/* ──────────────────────────────
+   操作按钮
+────────────────────────────── */
+.result-actions {
+  display: flex; gap: 12px; justify-content: center; margin-top: 28px;
+}
+.btn-secondary {
+  padding: 12px 32px; border-radius: 50px;
+  border: 2px solid var(--accent); color: var(--accent);
+  background: transparent; cursor: pointer; font-size: 1rem;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { background: var(--accent-light); }
+
+/* ──────────────────────────────
+   Toast 提示
+────────────────────────────── */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: rgba(45, 58, 46, 0.9); color: #fff;
+  padding: 12px 24px; border-radius: 8px; font-size: 0.9rem;
+  opacity: 0; transition: opacity 0.3s; z-index: 999; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ──────────────────────────────
+   响应式
+────────────────────────────── */
+@media (max-width: 860px) {
+  .quiz-container, .result-container { max-width: 100%; }
+  .quiz-card, .result-card { padding: 24px 16px; }
+}
+@media (max-width: 600px) {
+  .home-title { font-size: 2.5rem; }
+  .result-code { font-size: 2.2rem; }
+  .option-card { min-height: 48px; }
+  .btn-primary, .btn-secondary { width: 100%; }
+  .result-actions { flex-direction: column; }
+  button { touch-action: manipulation; }
+  .chart-label { width: 60px; font-size: 0.8rem; }
+}

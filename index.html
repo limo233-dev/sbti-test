@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>SBTI 人格测试</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 首页 -->
+    <div id="screen-home" class="screen active">
+      <div class="home-content">
+        <div class="home-badge">🧠</div>
+        <h1 class="home-title">SBTI</h1>
+        <p class="home-subtitle">人格测试</p>
+        <div class="home-divider"></div>
+        <p class="home-tagline">MBTI 已经过时，SBTI 来了</p>
+        <p class="home-desc">约 5 分钟<br/>探索你的「真实人格」</p>
+        <button id="btn-start" class="btn-primary">开始测试</button>
+        <p class="home-disclaimer">⚠️ 本测试纯属娱乐，与心理学和科学没有任何关系</p>
+      </div>
+    </div>
+
+    <!-- 特殊题 -->
+    <div id="screen-special" class="screen">
+      <div class="quiz-container">
+        <div class="quiz-header">
+          <button id="btn-special-back" class="btn-back" style="display:none">←</button>
+          <span class="quiz-label">热身问题</span>
+        </div>
+        <div id="special-content"></div>
+      </div>
+    </div>
+
+    <!-- 答题 -->
+    <div id="screen-quiz" class="screen">
+      <div class="quiz-container">
+        <div class="quiz-header">
+          <button id="btn-back" class="btn-back">←</button>
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <span id="progress-text" class="progress-text">1/30</span>
+          </div>
+        </div>
+        <div id="quiz-content"></div>
+      </div>
+    </div>
+
+    <!-- 计算中 -->
+    <div id="screen-loading" class="screen">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">正在分析你的人格...</p>
+        <p class="loading-sub">AI 正在深度思考中</p>
+      </div>
+    </div>
+
+    <!-- 结果 -->
+    <div id="screen-result" class="screen">
+      <div class="result-container">
+        <div id="result-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast"></div>
+
+  <script src="sbti.js"></script>
+</body>
+</html>
