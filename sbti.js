@@ -497,7 +497,7 @@ function renderResult(personality, modelScores) {
   html += '<div class="chart"></div>';
 
   html += '<div class="result-actions">';
-  html += '<button class="btn btn-secondary" id="btn-share">分享结果</button>';
+  html += '<button class="btn btn-secondary" id="btn-share">复制图片分享</button>';
   html += '<button class="btn btn-secondary" id="btn-retry">重新测试</button>';
   html += '</div>';
 
@@ -507,7 +507,7 @@ function renderResult(personality, modelScores) {
   renderBarChart(modelScores, container.querySelector('.chart'));
 
   // 绑定按钮事件
-  document.getElementById('btn-share').addEventListener('click', () => shareResult(personality));
+  document.getElementById('btn-share').addEventListener('click', () => shareResult(personality, modelScores));
   document.getElementById('btn-retry').addEventListener('click', () => {
     resetState();
     showScreen('home');
@@ -548,21 +548,213 @@ function renderBarChart(modelScores, container) {
   container.innerHTML = html;
 }
 
-/** 分享结果到剪贴板 */
-async function shareResult(personality) {
-  const text = '我在 SBTI 人格测试中测出了【' + personality.code + ' — ' + personality.name + '】：' + personality.tagline;
+/* ──────────────────────────────
+   分享卡片（Canvas 绘制）
+────────────────────────────── */
+
+/** Canvas 上自动换行绘制文本，返回实际绘制高度 */
+function wrapText(ctx, text, x, startY, maxWidth, lineHeight) {
+  let y = startY;
+  let line = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y);
+      line = ch;
+      y += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  if (line) { ctx.fillText(line, x, y); y += lineHeight; }
+  return y - startY;
+}
+
+/** 绘制圆角矩形 */
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+/** 生成分享卡片图片 */
+function drawShareCard(personality, modelScores) {
+  const W = 750, H = 1050;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  const pad = 60;      // 左右内边距
+  const cw = W - pad * 2; // 内容宽度
+
+  // ── 背景 ──
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#f8fff8');
+  grad.addColorStop(1, '#e8f5e9');
+  roundRect(ctx, 0, 0, W, H, 32);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // ── 白色卡片区域 ──
+  roundRect(ctx, 30, 30, W - 60, H - 60, 22);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fill();
+
+  let y = 80;
+
+  // ── 顶部小标签 ──
+  ctx.textAlign = 'center';
+  ctx.font = '26px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#6c8d71';
+  ctx.fillText('SBTI 人格测试', W / 2, y);
+  y += 20;
+
+  // ── 分隔线 ──
+  ctx.strokeStyle = '#6c8d71';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 40, y);
+  ctx.lineTo(W / 2 + 40, y);
+  ctx.stroke();
+  y += 50;
+
+  // ── 人格代号（大字） ──
+  ctx.font = 'bold 80px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#4d6a53';
+  ctx.fillText(personality.code, W / 2, y);
+  y += 30;
+
+  // ── 中文名 ──
+  ctx.font = '36px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#2d3a2e';
+  ctx.fillText(personality.name, W / 2, y);
+  y += 40;
+
+  // ── 标语 ──
+  ctx.font = 'italic 24px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#5a6b5c';
+  ctx.fillText('"' + personality.tagline + '"', W / 2, y);
+  y += 40;
+
+  // ── 分隔线 ──
+  ctx.strokeStyle = 'rgba(108,141,113,0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad, y);
+  ctx.lineTo(W - pad, y);
+  ctx.stroke();
+  y += 30;
+
+  // ── 描述文字 ──
+  ctx.textAlign = 'left';
+  ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#2d3a2e';
+  const descHeight = wrapText(ctx, personality.desc, pad, y, cw, 36);
+  y += descHeight + 20;
+
+  // ── 分隔线 ──
+  ctx.strokeStyle = 'rgba(108,141,113,0.2)';
+  ctx.beginPath();
+  ctx.moveTo(pad, y);
+  ctx.lineTo(W - pad, y);
+  ctx.stroke();
+  y += 30;
+
+  // ── 五大模型条形图 ──
+  if (!G.drinkTrigger) {
+    ctx.textAlign = 'center';
+    ctx.font = '20px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = '#5a6b5c';
+    ctx.fillText('五大模型得分', W / 2, y);
+    y += 28;
+
+    const barH = 18, barGap = 30;
+    const labelW = 90, trackL = pad + labelW, trackW = cw - labelW - 50;
+
+    modelScores.forEach(m => {
+      // 标签
+      ctx.textAlign = 'right';
+      ctx.font = '18px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = '#5a6b5c';
+      ctx.fillText(m.name, pad + labelW - 10, y + barH / 2 + 6);
+
+      // 轨道背景
+      roundRect(ctx, trackL, y, trackW, barH, 6);
+      ctx.fillStyle = '#f0f4f0';
+      ctx.fill();
+
+      // 中线
+      ctx.strokeStyle = 'rgba(108,141,113,0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(trackL + trackW / 2, y);
+      ctx.lineTo(trackL + trackW / 2, y + barH);
+      ctx.stroke();
+
+      // 数据条
+      const pct = Math.abs(m.score) / 6;
+      const barW = pct * trackW / 2;
+      if (m.score >= 0) {
+        roundRect(ctx, trackL + trackW / 2, y, barW, barH, 6);
+        ctx.fillStyle = '#6c8d71';
+      } else {
+        roundRect(ctx, trackL + trackW / 2 - barW, y, barW, barH, 6);
+        ctx.fillStyle = '#b0b8b1';
+      }
+      ctx.fill();
+
+      // 数值
+      ctx.textAlign = 'left';
+      ctx.font = '16px -apple-system, "PingFang SC", sans-serif';
+      ctx.fillStyle = '#5a6b5c';
+      ctx.fillText((m.score > 0 ? '+' : '') + m.score, trackL + trackW + 8, y + barH / 2 + 5);
+
+      y += barGap;
+    });
+  } else {
+    ctx.textAlign = 'center';
+    ctx.font = '22px -apple-system, "PingFang SC", sans-serif';
+    ctx.fillStyle = '#5a6b5c';
+    ctx.fillText('🍺 少喝点，身体要紧', W / 2, y);
+    y += 40;
+  }
+
+  // ── 底部水印 ──
+  ctx.textAlign = 'center';
+  ctx.font = '18px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillStyle = '#8a9b8c';
+  ctx.fillText('limo233-dev.github.io/sbti-test', W / 2, H - 50);
+
+  return canvas;
+}
+
+/** 分享结果（生成图片并复制到剪贴板） */
+async function shareResult(personality, modelScores) {
+  showToast('正在生成图片...');
+
+  const canvas = drawShareCard(personality, modelScores);
+
   try {
-    await navigator.clipboard.writeText(text);
-    showToast('已复制到剪贴板');
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    showToast('图片已复制到剪贴板');
   } catch {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;left:-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    if (ok) { showToast('已复制到剪贴板'); }
-    else { prompt('复制以下文本分享：', text); }
+    // 降级：下载图片
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sbti-' + personality.code + '.png';
+    a.click();
+    showToast('图片已保存');
   }
 }
